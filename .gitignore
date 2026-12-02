@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Large or generated artefacts: never tracked
+# (leading "/" anchors these to the project root, so zsdet/data/ is still tracked)
+/data/
+/cache/
+/outputs/
+/weights/
+*.pt
+*.pth
+*.safetensors
+*.npz
+
+# Editor
+.vscode/
+.idea/
+.cursor/

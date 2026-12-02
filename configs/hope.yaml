@@ -1,0 +1,45 @@
+dataset:
+  root: data/hope
+  split: val
+  min_visib: 0.1
+  # tune on scenes 1-5, report on 6-10
+  tune_scenes: [1, 2, 3, 4, 5]
+  eval_scenes: [6, 7, 8, 9, 10]
+
+models:
+  # ViT-B SAM fits with DINOv2-L + SigLIP on a 16GB laptop GPU
+  sam_type: vit_b
+  sam_checkpoint: weights/checkpoints/sam_vit_b_01ec64.pth
+  dino: facebook/dinov2-large
+  siglip: google/siglip2-so400m-patch14-384
+
+proposals:
+  points_per_side: 16
+  pred_iou_thresh: 0.7
+  stability_score_thresh: 0.85
+  min_mask_region_area: 100
+  box_nms_thresh: 0.7
+
+onboarding:
+  n_views: 42
+  max_photos: 5
+  grey_cad: false
+  generic_text: "a photo of an object"
+
+scoring:
+  cad_topk: 5
+
+fusion:
+  w_cad: 1.0
+  w_photo: 1.0
+  w_text: 0.5
+  threshold: 2.0
+  nms_iou: 0.5
+
+paths:
+  cache_dir: cache/hope
+  priors_dir: cache/priors
+  outputs_dir: outputs
+  descriptions: configs/hope_descriptions.yaml
+
+device: cuda

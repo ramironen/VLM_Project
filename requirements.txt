@@ -1,0 +1,15 @@
+torch
+torchvision
+transformers
+huggingface_hub
+numpy
+pillow
+opencv-python-headless
+trimesh
+open3d
+segment-anything
+pycocotools
+pyyaml
+tqdm
+matplotlib
+scipy

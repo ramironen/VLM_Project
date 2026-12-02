@@ -1,0 +1,68 @@
+digraph Stage1 {
+  rankdir=TB;
+  fontsize=12;
+  fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, margin="0.12,0.08"];
+  edge [fontname="Helvetica", fontsize=9, color="#444444"];
+
+  subgraph cluster_offline {
+    label="OFFLINE (onboarding, once per object)";
+    style="rounded,filled";
+    color="#1f4e79";
+    fillcolor="#e8f1fb";
+    fontcolor="#1f4e79";
+    fontsize=13;
+
+    CAD [label="CAD model (.ply)", fillcolor="#fff2cc"];
+    Render [label="Multi-view renderer\n(~42 RGB + masks)", fillcolor="#ffe6a7"];
+    Photos [label="Reference photos\n+ masks", fillcolor="#fff2cc"];
+    DinoT [label="DINOv2\n(offline)", fillcolor="#d5e8d4"];
+    GalCad [label="CAD-render gallery\n(DINOv2 vectors)", fillcolor="#c8e6c9"];
+    GalPhoto [label="Photo gallery\n(DINOv2 vectors)", fillcolor="#c8e6c9"];
+    Text [label="Text description", fillcolor="#fff2cc"];
+    SigT [label="SigLIP text encoder", fillcolor="#d5e8d4"];
+    TextVec [label="Text vector\n(+ generic text)", fillcolor="#c8e6c9"];
+
+    CAD -> Render -> DinoT;
+    Photos -> DinoT;
+    DinoT -> GalCad;
+    DinoT -> GalPhoto;
+    Text -> SigT -> TextVec;
+  }
+
+  subgraph cluster_online {
+    label="ONLINE (per camera frame)";
+    style="rounded,filled";
+    color="#6f2c91";
+    fillcolor="#f5eef8";
+    fontcolor="#6f2c91";
+    fontsize=13;
+
+    Frame [label="Camera frame", fillcolor="#fff2cc"];
+    SAM [label="SAM proposals", fillcolor="#dae8fc"];
+    Crops [label="Candidate crops\n(masked + box)", fillcolor="#dae8fc"];
+    DinoQ [label="DINOv2\n(online)", fillcolor="#d5e8d4"];
+    SigQ [label="SigLIP image\nencoder", fillcolor="#d5e8d4"];
+    ScoreCad [label="CAD score\n(top-k mean)", fillcolor="#f8cecc"];
+    ScorePhoto [label="Photo score\n(max)", fillcolor="#f8cecc"];
+    ScoreText [label="Text score\n(pos - generic)", fillcolor="#f8cecc"];
+    Fuse [label="Calibrate +\nweighted sum", fillcolor="#f5f5f5"];
+    Select [label="Threshold + NMS", fillcolor="#f5f5f5"];
+    Out [label="2D boxes +\nconfidence", fillcolor="#f9e79f", style="rounded,filled,bold"];
+
+    Frame -> SAM -> Crops;
+    Crops -> DinoQ;
+    Crops -> SigQ;
+    DinoQ -> ScoreCad;
+    DinoQ -> ScorePhoto;
+    SigQ -> ScoreText;
+    ScoreCad -> Fuse;
+    ScorePhoto -> Fuse;
+    ScoreText -> Fuse;
+    Fuse -> Select -> Out;
+  }
+
+  GalCad -> ScoreCad [style=dashed, color="#2e7d32", constraint=false];
+  GalPhoto -> ScorePhoto [style=dashed, color="#2e7d32", constraint=false];
+  TextVec -> ScoreText [style=dashed, color="#2e7d32", constraint=false];
+}
